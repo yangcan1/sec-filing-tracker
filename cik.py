@@ -7,6 +7,7 @@ load_dotenv()  # Reads variables from a local .env file
 USER_AGENT = os.getenv("SEC_HEADER")
 
 def get_cik(ticker):
+    ticker = ticker.upper()
     URL = "https://www.sec.gov/files/company_tickers.json"
     r = requests.get(URL, headers={"User-Agent": f"{USER_AGENT}"}).json()
 
