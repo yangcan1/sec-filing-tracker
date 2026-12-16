@@ -24,6 +24,6 @@ def add_ticker(ticker):
     conn.commit()
 
 if __name__ == '__main__':
-    add_ticker('tsla')
+    add_ticker('nvda')
     for row in conn.execute("SELECT * FROM holding"):
         print(row)
