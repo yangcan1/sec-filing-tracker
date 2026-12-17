@@ -11,9 +11,14 @@ conn.execute("""
                                                  added_at TEXT)            
 """)
 conn.execute("""
-             CREATE TABLE IF NOT EXISTS filings (accession TEXT PRIMARY KEY, cik TEXT, 
+             CREATE TABLE IF NOT EXISTS filings (accession TEXT PRIMARY KEY, cik TEXT, ticker TEXT,
                                                   form TEXT, items TEXT, 
-                                                  filed_at TEXT, url TEXT, status TEXT)
+                                                  filed_at TEXT, url TEXT, status TEXT,
+                                                report_date TEXT)
+""")
+conn.execute("""
+    CREATE TABLE IF NOT EXISTS summaries (accession TEXT PRIMARY KEY, ticker TEXT, form TEXT, category TEXT, importance TEXT, reason TEXT,
+                                        summary TEXT, numbers TEXT, filed_at TEXT, model TEXT, created_at TEXT)
 """)
 
 def add_ticker(ticker):

@@ -16,13 +16,14 @@ def poll(ticker):
     items =r['filings']['recent']['items']
     filingDate = r['filings']['recent']['filingDate']
     primaryDocument = r['filings']['recent']['primaryDocument']
+    reportDate = r['filings']['recent']['reportDate']
 
-    for aN, f, i, fD, pD in zip(accessionNumber, form, items, filingDate, primaryDocument):
+    for aN, f, i, fD, pD, rD in zip(accessionNumber, form, items, filingDate, primaryDocument, reportDate):
         if f not in ["10-K", "10-Q", "8-K"]:
             continue
 
         url = f"https://www.sec.gov/Archives/edgar/data/{cik.lstrip('0')}/{aN.replace('-', '')}/{pD}"
-        conn.execute("INSERT OR IGNORE INTO filings VALUES (?, ?, ?, ?, ?, ?, ?)", (aN, cik, f, i, fD, url, 'new'))
+        conn.execute("INSERT OR IGNORE INTO filings VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", (aN, cik, ticker.upper(), f, i, fD, url, 'new', rD))
     conn.commit()
 
 def poll_all():
@@ -32,4 +33,5 @@ def poll_all():
     print("new rows:", conn.total_changes - before)
 
 if __name__ == '__main__':
+    poll('aapl')
     poll_all()
