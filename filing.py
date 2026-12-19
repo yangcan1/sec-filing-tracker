@@ -4,6 +4,8 @@ from bs4 import BeautifulSoup
 from db import conn
 
 def get_file(url):
+    if not url:
+        return None
     page = requests.get(url, headers={"User-Agent": f"{USER_AGENT}"})
 
     soup = BeautifulSoup(page.text, "html.parser")
@@ -27,12 +29,20 @@ def get_mdna(text, form):
 
     return text[start: start + end]
 
+def get_attachment_link(url, accn):
+    attachment_url = url.rsplit("/", 1)[0]
+    attachment_url += f"/{accn}-index.html"
+    page = requests.get(attachment_url, headers={"User-Agent": f"{USER_AGENT}"})
+
+    soup = BeautifulSoup(page.text, "html.parser")
+    for row in soup.find_all("tr"):
+        cells = row.find_all("td")
+        if len(cells) > 1 and cells[3].get_text() == 'EX-99.1':
+            link = row.find('a')['href']
+            return "https://www.sec.gov" + link
+
 
 if __name__ == "__main__":
-    row = conn.execute("SELECT * from holding").fetchall()
-    for each in row:
-        cik = each[1]
-        url = conn.execute("SELECT url FROM filings WHERE form = '10-Q' AND cik = ? ORDER BY filed_at DESC LIMIT 1", (cik,)).fetchone()
-        print(url)
-        paragraph = get_file(url[0])
-        print(get_mdna(paragraph, "10-Q"))
+
+    r = get_attachment_link("https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/0001045810-26-000088-index.html", '0001045810-26-000088')
+    print(r)

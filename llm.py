@@ -8,6 +8,7 @@ from filing import get_file, get_mdna
 load_dotenv()  # Reads variables from a local .env file
 API_KEY = os.getenv("ANTHROPIC_API_KEY")
 MODEL = "claude-opus-5-5"
+
 def llm_classify(form, items, text):
     client = anthropic.Anthropic()
 

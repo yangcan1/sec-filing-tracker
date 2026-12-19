@@ -19,6 +19,8 @@ def poll(ticker):
     reportDate = r['filings']['recent']['reportDate']
 
     for aN, f, i, fD, pD, rD in zip(accessionNumber, form, items, filingDate, primaryDocument, reportDate):
+        if fD < "2025-01-01":
+            continue
         if f not in ["10-K", "10-Q", "8-K"]:
             continue
 

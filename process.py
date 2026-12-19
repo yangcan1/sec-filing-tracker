@@ -1,13 +1,18 @@
 import datetime
 import json
 from db import conn
-from filing import get_file, get_mdna
+from filing import get_file, get_mdna, get_attachment_link
 from llm import llm_classify, llm_abstract, llm_get_numbers, MODEL
 
 
 def process(row):
     accession, cik, ticker, form, items, filed_at, url, status, report_date = row
     text = get_file(url)
+    if form == '8-K' and '2.02' in items:
+        link = get_attachment_link(url, accession)
+        if link is not None:
+            text = get_file(link)
+
     if form in ('10-K', '10-Q'):
         category = 'earnings'
         importance = 'high'

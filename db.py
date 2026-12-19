@@ -34,5 +34,9 @@ def add_ticker(ticker):
 
 if __name__ == '__main__':
     add_ticker('nvda')
+    add_ticker('msft')
+    add_ticker('SPCX')
+    add_ticker('ant')
+
     for row in conn.execute("SELECT * FROM holding"):
         print(row)
