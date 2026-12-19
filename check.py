@@ -1,0 +1,57 @@
+import json
+from cik import get_fact
+from db import conn
+
+TAGS = {
+    "revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues"],
+    "gross_profit": ["GrossProfit"],
+    "operating_income": ["OperatingIncomeLoss"],
+    "net_income": ["NetIncomeLoss"]
+}
+def get_official_metric(ticker, tag, end_date, months):
+    if tag == 'gross_margin':
+        gross_profit = get_official_metric(ticker, 'gross_profit', end_date, months)
+        revenue = get_official_metric(ticker, 'revenue', end_date, months)
+        if gross_profit and revenue:
+            return gross_profit[0] / revenue[0] * 100, gross_profit[1], gross_profit[2]
+
+    if tag not in TAGS:
+        return None
+    for each in TAGS[tag]:
+        r = get_fact(ticker, each, end_date, months)
+        if r is not None:
+            val, start, accn = r
+            return val / 1000000, start, accn
+
+def verify(official_metric, llm_numbers):
+    if official_metric is None:
+        return 'N/A'
+
+    if llm_numbers['unit'] == "%":
+        tolerance = 0.06
+    else:
+        tolerance = abs(official_metric[0]) * 0.01
+
+    if abs(official_metric[0] - llm_numbers['value']) <= tolerance:
+        return 'verified'
+    else:
+        return 'mismatch'
+
+
+
+if __name__ == "__main__":
+    row = conn.execute("SELECT accession, ticker, form, numbers, filed_at, category FROM summaries").fetchall()
+    for r in row:
+        numbers = json.loads(r[3])
+        conn.execute("DELETE FROM checks WHERE accession = ?", (r[0],))
+        for each in numbers:
+            if each['metric'] == 'other':
+                continue
+            official_metric = get_official_metric(r[1], each['metric'], each['period_end'], each['months'])
+            if official_metric is None:
+                value, start, accn = None, None, None
+            else:
+                value, start, accn = official_metric
+            conn.execute("INSERT OR IGNORE INTO checks VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                         (r[0], r[1], r[2], each['metric'], each['value'], each['unit'], each['months'], each['quote'], accn, value, start, each['period_end'], verify(official_metric, each), r[4]))
+    conn.commit()

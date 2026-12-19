@@ -2,6 +2,7 @@ import datetime
 import requests
 import os
 from dotenv import load_dotenv
+from functools import lru_cache
 
 load_dotenv()  # Reads variables from a local .env file
 USER_AGENT = os.getenv("SEC_HEADER")
@@ -24,37 +25,27 @@ def get_cik(ticker):
         cik = '0' + cik
     return cik
 
-def get_financials(ticker):
-    try:
-        cik = get_cik(ticker.upper())
-    except KeyError:
-        print("Not a valid ticker, please try again")
-        exit()
-
+@lru_cache
+def load_data(ticker):
+    cik = get_cik(ticker.upper())
     r = requests.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", headers={"User-Agent": f"{USER_AGENT}"}).json()
-    gross = r['facts']['us-gaap']['GrossProfit']['units']['USD']
-    revenue = r['facts']['us-gaap']['RevenueFromContractWithCustomerExcludingAssessedTax']['units']['USD']
-    grossProfitMargin, grossprofit, rev = {}, {}, {}
-    for each in gross:
-        start = datetime.date.fromisoformat(each['start'])
-        end = datetime.date.fromisoformat(each['end'])
-        if each['form'] == '10-K' and 360 < (end - start).days < 380:
-            grossprofit[(end.year)] = each['val']
+    return r['facts']['us-gaap']
 
-    for each in revenue:
-        start = datetime.date.fromisoformat(each['start'])
-        end = datetime.date.fromisoformat(each['end'])
-        if each['form'] == '10-K' and 360 < (end - start).days < 380:
-            rev[(end.year)] =  each['val']
-    for key in grossprofit.keys():
-        if key in rev:
-            grossProfitMargin[key] = round(grossprofit[key] / rev[key] * 100, 2)
-
-    return grossprofit, rev, grossProfitMargin
-
-def main():
-    print(get_cik('AAPL'))
-    print(get_financials(ticker='aapl'))
+def get_fact(ticker, tag, end_date, months):
+    data = load_data(ticker)
+    if tag not in data:
+        return None
+    values = data[tag]['units']['USD']
+    for each in values:
+        if end_date == each['end'] and each['form'] in ('10-K', '10-Q'):
+            start = datetime.date.fromisoformat(each['start'])
+            end = datetime.date.fromisoformat(each['end'])
+            if (months * 30 - 20) < (end - start).days < (months * 30 + 20):
+                return each['val'], each['start'], each['accn']
+    return None
 
 if __name__ == '__main__':
-    main()
+    f1 = get_fact('aapl', 'GrossProfit', '2026-06-27', 3)
+    f2 = get_fact('aapl', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-26', 12)
+    f3 = get_fact('aapl', 'Revenues', '2026-09-26', 12)
+    print(f1, f2, f3)

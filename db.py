@@ -20,6 +20,10 @@ conn.execute("""
     CREATE TABLE IF NOT EXISTS summaries (accession TEXT PRIMARY KEY, ticker TEXT, form TEXT, category TEXT, importance TEXT, reason TEXT,
                                         summary TEXT, numbers TEXT, filed_at TEXT, model TEXT, created_at TEXT)
 """)
+conn.execute("""
+    CREATE TABLE IF NOT EXISTS checks(accession TEXT, ticker TEXT, form TEXT, metric TEXT, value REAL, unit TEXT, months INTEGER, quote TEXT, 
+                                      xbrl_accession TEXT, xbrl_value REAL, period_start TEXT, period_end TEXT, result TEXT, filed_at TEXT)
+""")
 
 def add_ticker(ticker):
     ticker = ticker.upper()

@@ -1,6 +1,5 @@
 import datetime
 import json
-
 from db import conn
 from filing import get_file, get_mdna
 from llm import llm_classify, llm_abstract, llm_get_numbers, MODEL
