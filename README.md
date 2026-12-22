@@ -1,5 +1,7 @@
 # SEC Filing Tracker
 
+English | [简体中文](README.zh-CN.md)
+
 A backend that follows the SEC filings of the stocks you hold. It summarizes each new 10-K, 10-Q and 8-K with Claude, then checks the key figures in every summary against the SEC's official XBRL data.
 
 An LLM can turn a 100-page filing into five sentences, but it can also copy a number wrong or mix up the period. Here the model only reads text. A separate piece of code compares each figure with the SEC's structured data and labels it, so a wrong number is flagged instead of trusted.
