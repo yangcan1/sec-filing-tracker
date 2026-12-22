@@ -6,11 +6,9 @@ An LLM can turn a 100-page filing into five sentences, but it can also copy a nu
 
 ![Dashboard: the feed on the left, a summarized 10-Q with its check status on the right](docs/dashboard.jpg)
 
-## Demo
+## Walkthrough
 
-<!-- TODO: add the screen recording here (a GIF, or a link to the video) -->
-
-The demo walks through three situations an investor runs into.
+Three situations an investor runs into, and what the dashboard shows for each.
 
 ### 1. A company reports earnings
 
