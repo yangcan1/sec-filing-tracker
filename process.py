@@ -42,6 +42,6 @@ def process(row):
     conn.commit()
 
 if __name__ == "__main__":
-    row = conn.execute("SELECT * FROM filings WHERE status = 'new' and ticker = 'AAPL' ORDER BY filed_at DESC LIMIT 5").fetchall()
+    row = conn.execute("SELECT * FROM filings WHERE status = 'new' ORDER BY filed_at DESC LIMIT 20").fetchall()
     for r in row:
         process(r)

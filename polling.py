@@ -19,7 +19,7 @@ def poll(ticker):
     reportDate = r['filings']['recent']['reportDate']
 
     for aN, f, i, fD, pD, rD in zip(accessionNumber, form, items, filingDate, primaryDocument, reportDate):
-        if fD < "2025-01-01":
+        if fD < "2026-01-01":
             continue
         if f not in ["10-K", "10-Q", "8-K"]:
             continue
@@ -35,5 +35,5 @@ def poll_all():
     print("new rows:", conn.total_changes - before)
 
 if __name__ == '__main__':
-    poll('aapl')
+    # poll('aapl')
     poll_all()

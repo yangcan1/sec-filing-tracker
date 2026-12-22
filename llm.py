@@ -73,6 +73,8 @@ def llm_abstract(text):
             """You summarize one SEC filing for an individual investor who holds the company's stock.
         
             Write three to five sentences covering what matters most to that investor: what happened, the key figures and how they changed from the prior period, and the reasons management gives. If the filing is very short, fewer sentences are fine. Use only what the filing text says. Do not add outside knowledge or opinions.
+            
+            If the filing reports financial results, state in the first sentence the exact period they cover, including its last day as written in the filing, for example "the quarter ended September 26, 2026".
         
             For each sentence, give one quote from the filing text that supports it. Copy the quote exactly, character for character, as one continuous passage of at most 40 words. Do not shorten it with ellipses, correct its wording or join separate passages."""
         ),

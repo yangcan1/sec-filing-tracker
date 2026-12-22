@@ -61,8 +61,3 @@ if __name__ == "__main__":
             conn.execute("INSERT OR IGNORE INTO checks VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                          (r[0], r[1], r[2], each['metric'], each['value'], each['unit'], each['months'], each['quote'], accn, value, start, each['period_end'], verify(official_metric, each, r[1], r[4]), r[4]))
     conn.commit()
-
-    print(is_report_filed('NVDA', '2026-11-17'))  # True：12 月 9 日有 10-Q
-    print(is_report_filed('NVDA', '2026-12-10'))  # False：之后还没有新的财报
-    print(is_report_filed('AAPL', '2026-11-04'))  # False
-    print(is_report_filed('ANT', '2026-01-01'))  # False

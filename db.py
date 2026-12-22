@@ -4,7 +4,7 @@ from cik import get_cik
 
 DB_PATH = "tracker.db"
 
-conn = sqlite3.connect(DB_PATH)
+conn = sqlite3.connect(DB_PATH, check_same_thread=False)
 conn.execute("""
              CREATE TABLE IF NOT EXISTS holding (ticker TEXT PRIMARY KEY, 
                                                  cik TEXT, 
